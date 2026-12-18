@@ -1,0 +1,780 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GemTunnel — подробный гайд</title><style>
+:root{color-scheme:light;--ink:#172334;--muted:#526478;--accent:#225878}*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1000px;margin:32px auto;background:#fff;padding:44px 56px;border:1px solid #dfe5ec;border-radius:12px}h1{font-size:clamp(28px,4vw,40px);line-height:1.16;letter-spacing:-.03em;margin:0 0 24px}h2{font-size:25px;margin-top:48px;line-height:1.25;border-top:1px solid #dbe3eb;padding-top:24px;scroll-margin-top:12px}h3{font-size:19px;margin-top:26px;line-height:1.35}p{margin:12px 0}a{color:var(--accent);overflow-wrap:anywhere}nav{background:#edf3f7;padding:18px 22px;margin:0 0 28px;border-radius:8px}nav strong{display:block;margin-bottom:8px}nav a{display:block;text-decoration:none;padding:2px 0}pre{background:#142233;color:#f1f5f9;padding:16px;overflow:auto;margin:14px 0;border-radius:8px;font-size:14px;line-height:1.55}code{font-family:Consolas,ui-monospace,monospace;font-size:.92em}p code,li code,td code{background:#eef1f5;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}pre code{font-size:inherit}.cmd{margin:15px 0;border-radius:8px;overflow:hidden;background:#142233}.cmd pre{margin:0;border-radius:0;padding-top:10px}.cmdbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#23384d;color:#e4edf5;font-size:13px;font-weight:600}button{font:inherit;background:#f2f6fa;color:#172334;border:0;border-radius:5px;padding:5px 12px;cursor:pointer}button:focus{outline:2px solid #8cc4ff}table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0;display:block;overflow-x:auto}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #dce4ec;vertical-align:top}th{background:#eaf0f5}ul,ol{padding-left:24px}li{margin:5px 0}.task-list-item{list-style:none}input[type=checkbox]{margin-right:8px}footer{color:var(--muted);font-size:13px;margin-top:35px}@media(max-width:680px){main{margin:0;padding:24px 18px;border:0;border-radius:0}h2{font-size:21px}}@media print{body{background:white}main{margin:0;padding:0;border:0}button{display:none}pre{white-space:pre-wrap;background:#f1f4f7;color:#111;overflow-wrap:anywhere} .cmd{background:#f1f4f7;break-inside:avoid}.cmdbar{background:#e6ecf2;color:#111}h2,h3{break-after:avoid}}
+</style><main><h1>GEMTUNNEL — от установки до защиты</h1>
+<p>Полная инструкция для человека без опыта программирования. Подготовлена по архиву <code>Projects_ready.zip</code>, а не по абстрактному примеру игры. Основной маршрут рассчитан на Windows 10/11 x64 с Ubuntu в WSL 2; отдельная установка Linux на диск не нужна. Игра находится в папке <code>Retro10/09_GemTunnel</code>. В архиве уже есть Windows x86, Linux x86-64 и WebAssembly; ниже показано, как запустить их и самостоятельно пересобрать из одной папки.</p><nav><strong>Содержание · нажмите на раздел</strong><a href="#section-1">0. Что важно знать до начала</a><a href="#section-2">1. Распаковать проект и открыть редактор</a><a href="#section-3">2. Установить Ubuntu (WSL 2)</a><a href="#section-4">3. Установить всё для Linux и Windows</a><a href="#section-5">4. Собрать и запустить Linux x86-64</a><a href="#section-6">5. Собрать и запустить Windows x86 (32 бита)</a><a href="#section-7">6. Собрать Web (HTML + WebAssembly)</a><a href="#section-8">7. Все сборки одной командой и проверка файлов</a><a href="#section-9">8. Тесты (показать преподавателю обязательно)</a><a href="#section-10">9. Как показать игровой процесс на защите</a><a href="#section-11">10. Из чего состоит проект (что открыть в VS Code)</a><a href="#section-12">11. Разбор кода — конкретные строки для защиты</a><a href="#section-13">12. Как изменить цвет, скорость или карту прямо на защите</a><a href="#section-14">13. GitHub (если требуется публичный репозиторий)</a><a href="#section-15">14. Альтернативный способ Windows-сборки через MSYS2</a><a href="#section-16">15. Что говорить на защите (готовый текст)</a><a href="#section-17">16. Порядок показа преподавателю (5–7 минут)</a><a href="#section-18">17. Вероятные вопросы преподавателя и ответы</a><a href="#section-19">18. Частые ошибки и что делать</a><a href="#section-20">19. Чек-лист перед сдачей</a><a href="#section-21">20. Статус проверки и официальные источники</a></nav>
+<h2 id="section-1">0. Что важно знать до начала</h2>
+<ul>
+<li>В <code>Projects_ready.zip</code> все 12 проектов. Нужная игра — <code>Retro10/09_GemTunnel</code>. Её исходники и три готовые сборки лежат в этой папке.</li>
+<li>Windows: <code>build/windows/game.exe</code> и <code>SDL2.dll</code> рядом. Web: <code>build/web/index.html</code>. Linux: <code>build/linux/game</code> (x86-64, glibc 2.38+, SDL2 runtime и графический интерфейс).</li>
+<li>Для обычного запуска готовых Windows и Web компиляторы устанавливать не надо. Для защиты всё же разберись со сборкой из исходников и тестами.</li>
+<li>Команды копируй целиком. PowerShell — терминал Windows, Ubuntu/WSL — Linux. Не вводи приглашение терминала, например <code>$</code> или <code>PS C:\&gt;</code>. В Ubuntu вставка обычно Ctrl+Shift+V; Ctrl+C останавливает текущую команду.</li>
+<li>Компиляция превращает исходники в исполняемый файл. Makefile задаёт правила сборки, а make выполняет их. Интернет понадобится для установки инструментов и первой полной сборки.</li>
+</ul>
+<h3>Быстрый запуск, если архив уже распакован</h3>
+<p>Открой папку <code>09_GemTunnel</code> из проводника. Двойной клик по <code>build/windows/game.exe</code> запускает Windows-версию; <code>build/web/index.html</code> открывается в браузере. Для Linux смотри раздел 4. Если компьютер не подготовлен, начинай с раздела 1.</p>
+<h2 id="section-2">1. Распаковать проект и открыть редактор</h2>
+<p>Положи исходный файл <code>Projects_ready.zip</code> в обычную папку «Загрузки» (Downloads) своего пользователя. Если имя файла изменилось, переименуй его обратно. Открой меню «Пуск», найди PowerShell и запусти обычное окно (не обязательно администратор).</p>
+<p><strong>PowerShell:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">$zip = Join-Path $env:USERPROFILE 'Downloads\Projects_ready.zip'
+$work = Join-Path $env:USERPROFILE 'GemTunnelGuide'
+Test-Path $zip
+</code></pre></div>
+<p>Должно быть <code>True</code>. Если <code>False</code>, проверь имя и расположение ZIP. Если папка GemTunnelGuide уже существует и в ней есть твоя работа, сначала переименуй её в проводнике, чтобы не смешать старую и новую версии.</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">New-Item -ItemType Directory -Force -Path $work | Out-Null
+Expand-Archive -LiteralPath $zip -DestinationPath $work
+Set-Location (Join-Path $work 'Retro10\09_GemTunnel')
+Get-ChildItem -Force
+Test-Path .\Makefile
+</code></pre></div>
+<p>Последняя команда должна показать <code>True</code>. В списке могут быть скрытые .github и .gitignore. В списке должны быть <code>Makefile</code>, <code>README.md</code>, <code>src</code>, <code>tests</code>, <code>tools</code>, <code>vendor</code>, <code>build</code>. Если Makefile не найден, значит открыта внешняя папка, а не сам проект. Если у тебя только отдельная папка 09_GemTunnel без общего архива, положи её в <code>GemTunnelGuide\Retro10</code> внутри папки пользователя, чтобы пути во всех следующих командах совпадали; шаг Expand-Archive тогда пропусти.</p>
+<h3>Установить VS Code</h3>
+<p><strong>PowerShell:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">winget install --id Microsoft.VisualStudioCode -e
+</code></pre></div>
+<p>Если VS Code уже установлен, этот шаг пропусти. Если <code>winget</code> не работает, скачай установщик с <a href="https://code.visualstudio.com/">https://code.visualstudio.com/</a> и установи с параметром добавления в PATH (если предлагается). Закрой и заново открой PowerShell после установки.</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\GemTunnelGuide\Retro10\09_GemTunnel&quot;
+code .
+</code></pre></div>
+<p>Если <code>code</code> не найден, открой VS Code из меню «Пуск», выбери File → Open Folder и укажи папку <code>GemTunnelGuide\Retro10\09_GemTunnel</code> внутри своей пользовательской папки. Расширения C/C++ и Lua необязательны для сборки. В VS Code терминал открывается через Terminal → New Terminal. Для команд этого гайда можно пользоваться отдельным PowerShell и Ubuntu.</p>
+<h2 id="section-3">2. Установить Ubuntu (WSL 2)</h2>
+<p>WSL позволяет запускать программы Linux внутри Windows. WSLg дополнительно позволяет выводить Linux-окна на рабочий стол Windows.</p>
+<p>Открой PowerShell <strong>от имени администратора</strong> (Пуск → PowerShell → правой кнопкой → Запуск от имени администратора).</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">wsl --install -d Ubuntu
+</code></pre></div>
+<p>Перезагрузи компьютер, если система попросит. Открой Ubuntu из меню «Пуск». При первом запуске придумай имя пользователя латиницей (например, <code>student</code>) и пароль. При вводе пароля символы не отображаются — это нормально. Запомни пароль: он нужен для <code>sudo</code>.</p>
+<p>Затем в обычном PowerShell проверь:</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">wsl --update
+wsl -l -v
+</code></pre></div>
+<p>У Ubuntu в столбце VERSION должна стоять <code>2</code>. Если указана <code>1</code>, а имя дистрибутива именно Ubuntu:</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">wsl --set-version Ubuntu 2
+</code></pre></div>
+<p>Если WSL уже установлен, повторно ставить Ubuntu не нужно. Если установка не работает, проверь виртуализацию в BIOS/UEFI и обновления Windows. Официальная инструкция: <a href="https://learn.microsoft.com/ru-ru/windows/wsl/install">https://learn.microsoft.com/ru-ru/windows/wsl/install</a></p>
+<h3>Открыть проект в Ubuntu</h3>
+<p>Этот блок выполняется <strong>в PowerShell</strong>, в том числе каждый раз после перезапуска терминала:</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\GemTunnelGuide\Retro10\09_GemTunnel&quot;
+wsl -d Ubuntu --cd &quot;$($PWD.Path)&quot;
+</code></pre></div>
+<p>Теперь команды выполняются в Ubuntu. Проверь:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">pwd
+ls
+ls Makefile
+</code></pre></div>
+<p>Путь обычно начинается с <code>/mnt/c/Users/</code>. В выводе <code>ls Makefile</code> должно быть имя Makefile. Не вводи <code>sudo</code> перед обычными командами <code>make</code>.</p>
+<h2 id="section-4">3. Установить всё для Linux и Windows</h2>
+<p><strong>Ubuntu/WSL:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">sudo apt update
+sudo apt install -y build-essential python3 pkg-config libsdl2-dev git curl ca-certificates file unzip gcc-mingw-w64-i686 binutils-mingw-w64-i686
+</code></pre></div>
+<p>Что установили: GCC — компилятор C; Make — автоматизация сборки; Python — скрипт упаковки Lua; SDL2 dev — библиотека и заголовки для Linux; MinGW — компилятор Windows x86 из Linux; Git — история проекта; curl — загрузка файлов; file — проверка архитектуры.</p>
+<p>Проверка:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">gcc --version
+make --version
+python3 --version
+pkg-config --modversion sdl2
+i686-w64-mingw32-gcc -dumpmachine
+</code></pre></div>
+<p>Последняя строка должна быть <code>i686-w64-mingw32</code>. Это именно 32-битный компилятор Windows, даже когда компьютер 64-битный. В Linux версия SDL2 может отличаться от Windows — это нормально. Lua отдельно устанавливать не надо: исходники версии 5.4.8 уже лежат в <code>vendor</code> и компилируются вместе с программой.</p>
+<h2 id="section-5">4. Собрать и запустить Linux x86-64</h2>
+<p>Чтобы запустить готовый Linux-файл без пересборки, нужны glibc 2.38+ и SDL2 runtime. На Ubuntu 24.04: <code>sudo apt install -y libsdl2-2.0-0t64</code>; на более старых системах пакет обычно называется <code>libsdl2-2.0-0</code>. При несовместимой glibc нужно пересобрать исходники. Если раздел 3 выполнен, SDL2 установлена.</p>
+<p><strong>Ubuntu/WSL, в папке с Makefile:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make -B
+</code></pre></div>
+<p><code>-B</code> заставляет пересобрать проект, даже если в архиве есть старый бинарник. Компилятор выводит длинные строки, это нормально. Если команда закончилась без ошибок, проверь результат:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">file build/linux/game
+ls -lh build/linux/game
+</code></pre></div>
+<p>Ожидается <code>ELF 64-bit ... x86-64</code>. ELF — формат исполняемых файлов Linux.</p>
+<p>Запуск:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run
+</code></pre></div>
+<p>Откроется окно GemTunnel. Стрелки/WASD — шаг и копание; R — рестарт; P — пауза ввода; Esc — выход. Закрой окно перед новой командой.</p>
+<p>Можно запустить напрямую, без Makefile:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">./build/linux/game
+</code></pre></div>
+<p>Если <code>Permission denied</code>:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">chmod +x build/linux/game
+./build/linux/game
+</code></pre></div>
+<p>Если окно не открывается и ошибка связана с DISPLAY/Wayland, в PowerShell выполни <code>wsl --update</code>, затем <code>wsl --shutdown</code> и открой Ubuntu снова. Для графики нужен WSLg либо обычный Linux с рабочим столом. Проверка без окна доступна в разделе 8; она не заменяет демонстрацию графики.</p>
+<h2 id="section-6">5. Собрать и запустить Windows x86 (32 бита)</h2>
+<p><strong>Ubuntu/WSL, в той же папке:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make windows
+</code></pre></div>
+<p>Makefile сам скачивает SDL2 2.32.10 для MinGW, проверяет SHA-256, распаковывает библиотеку, компилирует C и Lua в Windows EXE и копирует DLL рядом.</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">file build/windows/game.exe
+ls -lh build/windows/
+i686-w64-mingw32-objdump -p build/windows/game.exe | grep 'DLL Name'
+</code></pre></div>
+<p>Ожидается <code>PE32 ... Intel 80386</code> (не PE32+), а в папке — <code>game.exe</code> и <code>SDL2.dll</code>. Последняя команда показывает импортируемые библиотеки и помогает проверить, не нужны ли дополнительные runtime DLL.</p>
+<p>Запуск Windows-программы прямо из Ubuntu под WSL:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run-windows
+</code></pre></div>
+<p>Или открыть папку в проводнике:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">explorer.exe .
+</code></pre></div>
+<p>В проводнике зайди в <code>build\windows</code> и дважды нажми <code>game.exe</code>. Если хочешь запустить из обычного PowerShell, используй:</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\GemTunnelGuide\Retro10\09_GemTunnel&quot;
+.\build\windows\game.exe
+</code></pre></div>
+<p>На Windows 10/11 x64 32-битные приложения обычно запускаются штатно. Не переноси один EXE без SDL2.dll. Для передачи Windows-версии скопируй всю папку <code>build/windows</code>.</p>
+<h3>Если SDL2 не скачивается</h3>
+<p>Официальное зеркало релиза: <a href="https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10">https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10</a></p>
+<p>Если исходный URL в Makefile недоступен, скачай тот же архив с GitHub. <strong>Ubuntu/WSL:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">mkdir -p build/deps
+curl -fL --retry 3 https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-devel-2.32.10-mingw.tar.gz -o build/deps/SDL2-devel-2.32.10-mingw.tar.gz.tmp
+printf '%s  %s\n' '83a5d74012311edc3c0d40ea6faecbe57ad692aa033fa5dc273cc937e3938ff2' 'build/deps/SDL2-devel-2.32.10-mingw.tar.gz.tmp' | sha256sum -c - &amp;&amp; mv build/deps/SDL2-devel-2.32.10-mingw.tar.gz.tmp build/deps/SDL2-devel-2.32.10-mingw.tar.gz
+</code></pre></div>
+<p>Только если видишь <code>OK</code>, продолжай:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make windows
+</code></pre></div>
+<p>Если контрольная сумма не совпала, не отключай проверку. Проверь, что скачан именно нужный оригинальный архив, а не HTML-страница. Можно также распаковать проверенный оригинальный SDL2-2.32.10 рядом с Makefile; ожидаемый путь <code>SDL2-2.32.10/i686-w64-mingw32/bin/SDL2.dll</code>.</p>
+<h2 id="section-7">6. Собрать Web (HTML + WebAssembly)</h2>
+<p>Emscripten — набор инструментов, который превращает C в WebAssembly для браузера. Мы используем версию 4.0.10, указанную в README проекта, а не случайную последнюю версию.</p>
+<p><strong>Ubuntu/WSL, установка один раз:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">if [ ! -d &quot;$HOME/emsdk&quot; ]; then
+  git clone --branch 4.0.10 --depth 1 https://github.com/emscripten-core/emsdk.git &quot;$HOME/emsdk&quot;
+fi
+&quot;$HOME/emsdk/emsdk&quot; install 4.0.10
+&quot;$HOME/emsdk/emsdk&quot; activate 4.0.10
+source &quot;$HOME/emsdk/emsdk_env.sh&quot;
+emcc --version
+</code></pre></div>
+<p>В последней строке должна быть информация об Emscripten 4.0.10. Если папка <code>emsdk</code> уже есть, команда использует её; если она неполная или старый SDK не знает версию, проверь содержимое и используй официальный emsdk, не удаляя чужие файлы автоматически.</p>
+<p>В каждом новом терминале Ubuntu перед веб-сборкой заново выполняй <code>source</code>.</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">source &quot;$HOME/emsdk/emsdk_env.sh&quot;
+make web
+ls -lh build/web/index.html
+</code></pre></div>
+<p>При первой сборке Emscripten скачивает/компилирует порт SDL2. Файл результата — <code>build/web/index.html</code>. Ключ <code>-sSINGLE_FILE</code> в Makefile встраивает WebAssembly и необходимые данные в HTML, поэтому отдельный <code>.wasm</code> в папке не обязателен.</p>
+<p><strong>PowerShell</strong> (отдельное окно Windows):</p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\GemTunnelGuide\Retro10\09_GemTunnel&quot;
+Start-Process (Resolve-Path .\build\web\index.html).Path
+</code></pre></div>
+<p>Откроется браузер по умолчанию. Если нужно, перетащи <code>index.html</code> в Chrome или Edge. Кликни на игровое поле, чтобы оно получало клавиатурный ввод.</p>
+<h3>Запуск через локальный сервер, если HTML не работает напрямую</h3>
+<p><strong>Ubuntu/WSL:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">python3 -m http.server 8000 --bind 127.0.0.1 --directory build/web
+</code></pre></div>
+<p>Не закрывая терминал, открой в Windows-браузере <a href="http://localhost:8000/">http://localhost:8000/</a> . Если порт занят, используй 8001 и соответствующий адрес. Остановка сервера — Ctrl+C. Сервер нужен только для раздачи файла; он не выполняет игровую логику. Для обычной демонстрации одного HTML сервер может не понадобиться.</p>
+<h2 id="section-8">7. Все сборки одной командой и проверка файлов</h2>
+<p>Когда шаги установки выполнены, открой проект в Ubuntu и выполни:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">source &quot;$HOME/emsdk/emsdk_env.sh&quot;
+make all windows web
+</code></pre></div>
+<p>Система соберёт только отсутствующие или устаревшие файлы. Для полной пересборки можно выполнить <code>make -B all windows web</code>. Сборка не запускает игру автоматически.</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">file build/linux/game build/windows/game.exe build/web/index.html
+ls -lh build/linux/game build/windows/game.exe build/windows/SDL2.dll build/web/index.html
+</code></pre></div>
+<table>
+<thead>
+<tr>
+  <th>Платформа</th>
+  <th>Файл</th>
+  <th>Архитектура</th>
+  <th>Запуск</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Windows</td>
+  <td>build/windows/game.exe + SDL2.dll</td>
+  <td>x86, PE32</td>
+  <td>make run-windows или двойной клик</td>
+</tr>
+<tr>
+  <td>Linux</td>
+  <td>build/linux/game</td>
+  <td>x86-64, ELF 64-bit</td>
+  <td>make run</td>
+</tr>
+<tr>
+  <td>Web</td>
+  <td>build/web/index.html</td>
+  <td>WebAssembly (wasm32), HTML-оболочка</td>
+  <td>Браузер</td>
+</tr>
+</tbody>
+</table>
+<p>Не утверждай, что <code>file index.html</code> проверяет архитектуру WASM: эта команда определяет HTML. Для демонстрации в браузере открой DevTools (F12), вкладку Sources и при наличии скомпилированный wasm-модуль. Также можно показать <code>emcc --version</code> и команду сборки в Makefile.</p>
+<h2 id="section-9">8. Тесты (показать преподавателю обязательно)</h2>
+<p>Ubuntu/WSL, из папки с Makefile:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make test
+make smoke
+</code></pre></div>
+<p>Ожидаемый вывод после компиляции:</p>
+<pre><code class="language-text">All tests passed: 10000 generated command/tick checks.
+SDL smoke test passed.
+</code></pre>
+<p>make test создаёт интерпретатор Lua из vendor в build/lua и запускает tests/game_test.lua. assert прерывает выполнение при ложном условии.</p>
+<h3>Обычные проверки</h3>
+<p>Стена не тратит энергию, шаг по земле очищает клетку, сбор уменьшает left. BFS ищет путь к ближайшему G, потом к E; проверяется победа при бюджете энергии. Затем 10 000 проверок.</p>
+<pre><code class="language-lua">package.path=&quot;src/?.lua;&quot;..package.path
+local Game=require(&quot;game&quot;)
+local g=Game.new(); g:command(&quot;up&quot;); assert(g.energy==48)
+g:command(&quot;right&quot;); assert(g.board[2][3]==&quot;.&quot; and g.energy==47)
+g:command(&quot;right&quot;); g:command(&quot;right&quot;); g:command(&quot;right&quot;)
+assert(g.left==5)
+-- Search for a route that collects the nearest gem, then reaches the exit.
+local choices={{&quot;up&quot;,0,-1},{&quot;down&quot;,0,1},{&quot;left&quot;,-1,0},{&quot;right&quot;,1,0}}
+local function distance_path(goal)
+    local q={{g.x,g.y,{}}}; local h=1; local visited={[g.x..&quot;,&quot;..g.y]=true}
+    while q[h] do
+        local p=q[h]; h=h+1
+        if g.board[p[2]][p[1]]==goal then return p[3] end
+        for _,d in ipairs(choices) do
+            local x,y=p[1]+d[2],p[2]+d[3]; local k=x..&quot;,&quot;..y
+            local c=g.board[y] and g.board[y][x]
+            if c and c~=&quot;#&quot; and (c~=&quot;E&quot; or goal==&quot;E&quot;) and not visited[k] then
+                visited[k]=true; local path={table.unpack(p[3])}; path[#path+1]=d[1]
+                q[#q+1]={x,y,path}
+            end
+        end
+    end
+end
+while g.left&gt;0 and not g.done do for _,d in ipairs(assert(distance_path(&quot;G&quot;))) do g:command(d) end end
+for _,d in ipairs(assert(distance_path(&quot;E&quot;))) do g:command(d) end
+assert(g.done and g.left==0 and g.result==&quot;All gems delivered!&quot;)
+</code></pre>
+<h3>Сгенерированные проверки</h3>
+<p>50 игр × 200 случайных команд и шагов = 10 000 проверок. verify проверяет тип статуса, размеры строк, допустимые символы и стабильность состояния после done. math.randomseed(2026) фиксирует последовательность генератора. Это не 10 000 отдельных файлов.</p>
+<pre><code class="language-lua">-- Generated sequences check renderer compatibility and stable terminal state.
+local function verify(game)
+    local board, status = game:state()
+    assert(type(status)==&quot;string&quot; and #status&gt;0)
+    assert(#board==game.h and #board&gt;0)
+    for _, row in ipairs(board) do
+        assert(type(row)==&quot;string&quot; and #row==game.w)
+        assert(not row:find(&quot;[^%.#=~t PXOxoBG+!EH*VC]&quot;))
+    end
+    return table.concat(board) .. status
+end
+math.randomseed(2026)
+local options={&quot;up&quot;,&quot;down&quot;,&quot;left&quot;,&quot;right&quot;,&quot;action&quot;,&quot;click&quot;}
+local checks=0
+for _=1,50 do
+    local game=Game.new()
+    verify(game)
+    for _=1,200 do
+        local old=verify(game)
+        local terminal=game.done
+        game:command(options[math.random(#options)],math.random(game.w),math.random(game.h))
+        game:tick()
+        local new=verify(game)
+        if terminal then assert(old==new,&quot;Terminal state changed&quot;) end
+        checks=checks+1
+    end
+end
+print(&quot;All tests passed: &quot;..checks..&quot; generated command/tick checks.&quot;)
+</code></pre>
+<h3>SDL smoke test</h3>
+<p>SDL_VIDEODRIVER=dummy: без видимого окна создаётся SDL-контекст, отправляется Enter, выполняется advance и draw, затем R и повторная отрисовка. Проверяется короткий интеграционный путь, но не каждый результат отдельным assert.</p>
+<pre><code class="language-c">static int smoke(void) {
+    draw();
+    SDL_Event e={0}; e.type=SDL_KEYDOWN; e.key.keysym.sym=SDLK_RETURN;
+    if(SDL_PushEvent(&amp;e)!=1) return 1;
+    events(); advance(); draw();
+    e.key.keysym.sym=SDLK_r;
+    if(SDL_PushEvent(&amp;e)!=1) return 1;
+    events(); draw();
+    puts(&quot;SDL smoke test passed.&quot;); return 0;
+}
+</code></pre>
+
+<h2 id="section-10">9. Как показать игровой процесс на защите</h2>
+<p>Собрать шесть самоцветов и добраться до выхода, тратя не более имеющегося запаса 48 энергии.</p>
+<p>Стрелки/WASD — шаг и копание; R — рестарт; P — пауза ввода; Esc — выход.</p>
+<table><thead><tr><th>Символ</th><th>Значение</th></tr></thead><tbody><tr><td>#</td><td>стена</td></tr><tr><td>t</td><td>земля</td></tr><tr><td>.</td><td>пустой проход</td></tr><tr><td>G</td><td>самоцвет</td></tr><tr><td>E</td><td>выход</td></tr><tr><td>P</td><td>игрок</td></tr></tbody></table>
+<h3>Демонстрация</h3>
+<p>R. Вверх — стена, энергия 48. Вправо: земля исчезнет, энергия 47. Ещё три раза вправо — первый самоцвет, Gems left 5. Продолжай к другим камням и только затем на E; выход до сбора всех блокирован.</p>
+<p>Показывай результат и счёт в заголовке окна или статусе под canvas в Web.</p>
+
+<h2 id="section-11">10. Из чего состоит проект (что открыть в VS Code)</h2>
+<p>Открой в VS Code папку <code>09_GemTunnel</code>, а не всю Retro10. Отдельного levels.lua нет: поле создаётся в game.lua.</p><pre><code class="language-text">09_GemTunnel/
+├── .github/workflows/build.yml
+├── src/
+│   ├── main.c
+│   ├── game.lua
+│   ├── bridge.lua
+│   └── web_shell.html
+├── tests/game_test.lua
+├── tools/embed_lua.py
+├── vendor/lua-5.4.8.tar.gz
+├── build/
+│   ├── linux/game
+│   ├── windows/game.exe + SDL2.dll
+│   └── web/index.html
+├── .gitignore
+├── Makefile
+└── README.md
+</code></pre>
+
+<table><thead><tr><th>Файл / папка</th><th>Что делает</th></tr></thead><tbody>
+<tr><td>src/main.c</td><td>Окно, SDL2, ввод, рисование клеток, таймер и вызовы Lua.</td></tr><tr><td>src/game.lua</td><td>Правила игры: Собрать шесть самоцветов и добраться до выхода, тратя не более имеющегося запаса 48 энергии.</td></tr><tr><td>src/bridge.lua</td><td>Связь C и Lua, хранение текущей игры, старт, рестарт, пауза.</td></tr><tr><td>src/web_shell.html</td><td>HTML-оболочка браузера: canvas, подсказка, статус.</td></tr><tr><td>tests</td><td>Проверки правил и сгенерированных команд.</td></tr><tr><td>tools</td><td>Python-скрипт превращает тексты двух Lua-файлов в C-массивы байтов.</td></tr><tr><td>vendor</td><td>Архив исходников интерпретатора Lua, сторонняя библиотека.</td></tr><tr><td>build</td><td>Готовые файлы и автоматически создаваемые промежуточные файлы; при сборке появятся build/lua_scripts.h, build/vendor и другие.</td></tr><tr><td>.github</td><td>Автоматическая сборка в GitHub Actions; локальному запуску не нужна.</td></tr><tr><td>.gitignore</td><td>Что Git не добавляет в историю (build и локальный SDL SDK).</td></tr><tr><td>Makefile</td><td>Цели сборки, компиляторы, зависимости.</td></tr><tr><td>README.md</td><td>Описание и инструкция.</td></tr></tbody></table>
+<h3>Что делает каждая технология</h3><ul><li>C — основной нативный код и использование библиотек.</li><li>SDL2 — создаёт окно, получает клавиши и мышь, рисует.</li><li>Lua — описывает правила игры. Тесты можно выполнять отдельно от графики.</li><li>Python используется только во время сборки; Emscripten — компилятор Web; Make — запускает команды сборки.</li></ul>
+<p>Ввод → events() → key() → command() → game_command() → Game:command(). C периодически вызывает advance() → game_tick() → Game:tick(); в этой игре tick пустая, логика изменяется только по команде. draw() получает game_state() и рисует кадр через SDL2.</p>
+<h2 id="section-12">11. Разбор кода — конкретные строки для защиты</h2>
+<p>Номера строк относятся к исходникам из Projects_ready.zip; после редактирования они могут сдвинуться. Ctrl+G в VS Code позволяет перейти к строке. Ниже приведены реальные куски кода, а не псевдокод.</p>
+<h3>11.1. Где SDL2? — src/main.c</h3>
+<table><thead><tr><th>Строки</th><th>Что показать</th></tr></thead><tbody>
+<tr><td>1–14</td><td>Подключение SDL.h, Lua, заголовка, размеры 640×520.</td></tr><tr><td>16–24</td><td>Указатели на окно, renderer, состояние Lua; обработка ошибок.</td></tr><tr><td>25–46</td><td>Загрузка модулей и вызовы Lua.</td></tr><tr><td>47–74</td><td>Клавиши, SDL_PollEvent, SDL_KEYDOWN, SDL_QUIT, мышь.</td></tr><tr><td>75–87</td><td>rect() и circle(): базовые фигуры.</td></tr><tr><td>88–133</td><td>cell(): рисование клетки по символу.</td></tr><tr><td>134–156</td><td>draw(): поле и статус из Lua, размер клетки, вывод кадра.</td></tr><tr><td>157–170</td><td>Освобождение ресурсов и таймер.</td></tr><tr><td>171–180</td><td>Smoke test.</td></tr><tr><td>181–200</td><td>main(): запуск, инициализация, выбор главного цикла.</td></tr></tbody></table>
+<p><strong>Графика — три ключевые строки (75–79):</strong></p><pre><code class="language-c">static void rect(int x, int y, int w, int h, int r, int g, int b) {
+    SDL_Rect a = {x,y,w,h};
+    SDL_SetRenderDrawColor(renderer,r,g,b,255);
+    SDL_RenderFillRect(renderer,&amp;a);
+}
+</code></pre>
+
+<p>SDL_Rect содержит x, y, ширину и высоту в пикселях. SDL_SetRenderDrawColor задаёт RGB (от 0 до 255) и alpha (255 — непрозрачно). SDL_RenderFillRect рисует прямоугольник. Renderer — объект, выполняющий команды рисования. Функция circle рисует круг горизонтальными линиями: для каждой высоты dy подбирается dx, чтобы dx²+dy² не превышало radius².</p><pre><code class="language-c">static void circle(int x, int y, int radius, int r, int g, int b) {
+    SDL_SetRenderDrawColor(renderer,r,g,b,255);
+    for (int dy=-radius; dy&lt;=radius; ++dy) {
+        int dx=radius;
+        while (dx*dx+dy*dy&gt;radius*radius) --dx;
+        SDL_RenderDrawLine(renderer,x-dx,y+dy,x+dx,y+dy);
+    }
+}
+</code></pre>
+
+<p>В <code>cell()</code> строка 89 переводит номер клетки в пиксели. C использует индексы с 0, Lua — с 1. tile — размер клетки, left и top — отступы. Базовая клетка рисуется всегда, switch выбирает объект по символу.</p><table><thead><tr><th>Символ</th><th>Значение</th></tr></thead><tbody><tr><td>#</td><td>стена</td></tr><tr><td>t</td><td>земля</td></tr><tr><td>.</td><td>пустой проход</td></tr><tr><td>G</td><td>самоцвет</td></tr><tr><td>E</td><td>выход</td></tr><tr><td>P</td><td>игрок</td></tr></tbody></table>
+<p>Общий рендерер Retro10 содержит ветки для других игр. В этой игре используются только символы, перечисленные выше. PNG и текстуры не нужны.</p>
+
+<p><strong>Отрисовка кадра (134–156).</strong></p><pre><code class="language-c">static void draw(void) {
+    lua_getglobal(L,&quot;game_state&quot;);
+    check(lua_pcall(L,0,2,0));
+    rows=(int)lua_rawlen(L,-2);
+    lua_rawgeti(L,-2,1); cols=(int)lua_rawlen(L,-1); lua_pop(L,1);
+    if (rows&lt;1||cols&lt;1) { lua_pop(L,2); return; }
+    tile=(WIDTH-48)/cols;
+    if (tile&gt;(HEIGHT-52)/rows) tile=(HEIGHT-52)/rows;
+    left=(WIDTH-cols*tile)/2; top=(HEIGHT-rows*tile)/2;
+    SDL_SetRenderDrawColor(renderer,15,24,38,255); SDL_RenderClear(renderer);
+    rect(left-3,top-3,cols*tile+5,rows*tile+5,73,109,128);
+    for(int y=0;y&lt;rows;++y) {
+        lua_rawgeti(L,-2,y+1);
+        const char *row=lua_tostring(L,-1);
+        for(int x=0;x&lt;cols;++x) cell(x,y,row[x]);
+        lua_pop(L,1);
+    }
+    char title[240];
+    snprintf(title,sizeof title,&quot;%s | %s | R: restart  P: pause&quot;,TITLE,lua_tostring(L,-1));
+    if(SDL_strcmp(SDL_GetWindowTitle(window),title)!=0) SDL_SetWindowTitle(window,title);
+    lua_pop(L,2);
+    SDL_RenderPresent(renderer);
+}
+</code></pre>
+
+<p>lua_pcall получает два значения. rows и cols — высота и ширина таблицы строк. tile выбирается по меньшему из доступных размеров окна. SDL_RenderClear очищает предыдущий кадр. Вложенные циклы обходят каждую клетку и передают её в cell(). snprintf формирует заголовок, SDL_SetWindowTitle обновляет его, SDL_RenderPresent показывает кадр.</p>
+<p><strong>Ввод (47–74):</strong></p><pre><code class="language-c">static const char *key(SDL_Keycode k) {
+    switch (k) {
+        case SDLK_UP: case SDLK_w: return &quot;up&quot;;
+        case SDLK_DOWN: case SDLK_s: return &quot;down&quot;;
+        case SDLK_LEFT: case SDLK_a: return &quot;left&quot;;
+        case SDLK_RIGHT: case SDLK_d: return &quot;right&quot;;
+        case SDLK_RETURN: case SDLK_SPACE: return &quot;action&quot;;
+        case SDLK_r: return &quot;restart&quot;;
+        case SDLK_p: return &quot;pause&quot;;
+        default: return NULL;
+    }
+}
+static void events(void) {
+    SDL_Event e;
+    while (SDL_PollEvent(&amp;e)) {
+        if (e.type == SDL_QUIT) running = 0;
+        if (e.type == SDL_KEYDOWN) {
+            if (e.key.keysym.sym == SDLK_ESCAPE) running = 0;
+            const char *name = key(e.key.keysym.sym);
+            if (name) command(name, 0, 0);
+        }
+        if (e.type == SDL_MOUSEBUTTONDOWN &amp;&amp; e.button.button == SDL_BUTTON_LEFT &amp;&amp; tile &gt; 0) {
+            int x = e.button.x - left, y = e.button.y - top;
+            if (x &gt;= 0 &amp;&amp; y &gt;= 0 &amp;&amp; x &lt; cols * tile &amp;&amp; y &lt; rows * tile)
+                command(&quot;click&quot;, x / tile + 1, y / tile + 1);
+        }
+    }
+}
+</code></pre>
+
+<p>SDL_PollEvent извлекает события из очереди. key() переводит код клавиши в команду Lua. Esc и закрытие окна сбрасывают running. Левый клик внутри поля переводится из пикселей в координаты клеток. Игровая обработка клика зависит от Game:command; смотри правила управления выше.</p>
+<h3>11.2. Где Lua? — src/game.lua</h3>
+<p>Строки 1–26 общие: grid создаёт двумерную таблицу, rows превращает строки в текст, put записывает клетку безопасно, copy копирует поле, value читает клетку или возвращает nil за границами, clamp ограничивает координаты, dir задаёт приращения. Game.__index и setmetatable дают объекту методы; self — текущий объект, двоеточие передаёт его автоматически.</p>
+<pre><code class="language-lua">-- A few grid operations; the game rules are below.
+local function grid(w, h, fill)
+    local result = {}
+    for y = 1, h do
+        result[y] = {}
+        for x = 1, w do result[y][x] = fill or &quot;.&quot; end
+    end
+    return result
+end
+local function rows(board)
+    local result = {}
+    for y, row in ipairs(board) do result[y] = table.concat(row) end
+    return result
+end
+local function put(board, x, y, value)
+    if board[y] and board[y][x] then board[y][x] = value end
+end
+local function copy(board)
+    local b = {}
+    for y, row in ipairs(board) do b[y] = {table.unpack(row)} end
+    return b
+end
+local dir = {up={0,-1},down={0,1},left={-1,0},right={1,0}}
+local function clamp(n, lo, hi) return math.max(lo, math.min(hi, n)) end
+local function value(board,x,y) return board[y] and board[y][x] end
+local Game = {}; Game.__index = Game
+</code></pre>
+<h3>29–46: Карта и энергия</h3>
+<pre><code class="language-lua">local level={
+&quot;#############&quot;,
+&quot;#PtttGtttttt#&quot;,
+&quot;#tt#ttt#tGtt#&quot;,
+&quot;#tGttttttttt#&quot;,
+&quot;#tttt##ttttt#&quot;,
+&quot;#ttttttttGtt#&quot;,
+&quot;#tGttttttttt#&quot;,
+&quot;#tttttGttttE#&quot;,
+&quot;#############&quot;}
+function Game.new()
+    local s=setmetatable({w=13,h=9,x=2,y=2,energy=48,left=0,done=false},Game)
+    s.board=grid(s.w,s.h)
+    for y,row in ipairs(level) do for x=1,#row do
+        local c=row:sub(x,x); s.board[y][x]=c==&quot;P&quot; and &quot;.&quot; or c
+        if c==&quot;G&quot; then s.left=s.left+1 end
+    end end; return s
+end
+</code></pre>
+<p>Строки 13×9, старт (2,2), energy=48, G подсчитываются при построении board. P заменяется точкой.</p>
+<h3>47–58: Правила шага</h3>
+<pre><code class="language-lua">function Game:command(c)
+    if self.done then return end
+    local d=dir[c]; if not d then return end
+    local x,y=self.x+d[1],self.y+d[2]; local t=value(self.board,x,y)
+    if not t or t==&quot;#&quot; or (t==&quot;E&quot; and self.left&gt;0) then return end
+    self.x,self.y=x,y; self.energy=self.energy-1
+    if t==&quot;G&quot; then self.left=self.left-1 end
+    if t==&quot;E&quot; then self.done=true; self.result=&quot;All gems delivered!&quot;
+    else self.board[y][x]=&quot;.&quot;
+        if self.energy&lt;=0 then self.done=true; self.result=&quot;Battery empty&quot; end
+    end
+end
+</code></pre>
+<p>Запрещены неизвестные команды, стены, граница, выход E пока left&gt;0. Допустимый ход тратит энергию. G уменьшает left. На E после сбора — победа; другие клетки очищаются, при нулевой энергии вне выхода — проигрыш.</p>
+<h3>59–64: Отрисовка</h3>
+<pre><code class="language-lua">function Game:tick() end
+function Game:state()
+    local b=copy(self.board); put(b,self.x,self.y,&quot;P&quot;)
+    return rows(b),(self.result or &quot;Dig, collect gems, then exit&quot;)..&quot; | Gems left &quot;..self.left..&quot; | Energy &quot;..self.energy
+end
+return Game
+</code></pre>
+<p>tick пустая, изменение только по команде. Копия карты с P; статус Gems left и Energy.</p>
+<h3>11.3. Где карта?</h3>
+<p>Отдельного файла levels.lua нет. Строки 13×9, старт (2,2), energy=48, G подсчитываются при построении board. P заменяется точкой. Изображение поля формируется game_state, а C интерпретирует символы.</p>
+<h3>11.4. Как C общается с Lua? — bridge.lua + main.c</h3><pre><code class="language-lua">local Game = require(&quot;game&quot;)
+local game = Game.new()
+local started, paused = false, false
+
+function game_command(command, x, y)
+    if command == &quot;restart&quot; then
+        game = Game.new()
+        started, paused = false, false
+    elseif command == &quot;pause&quot; then
+        paused = not paused
+    elseif not paused and not game.done then
+        started = true
+        game:command(command, x, y)
+    end
+end
+
+function game_tick()
+    if started and not paused and not game.done then game:tick() end
+end
+
+function game_state()
+    local rows, status = game:state()
+    if paused then status = status .. &quot; | PAUSED&quot;
+    elseif not started then status = status .. &quot; | Press a key to start&quot; end
+    return rows, status
+end
+</code></pre>
+
+<p>require("game") получает таблицу Game, game — текущий объект. started и paused поначалу false. game_command обрабатывает R и P отдельно; остальные команды передаёт в правила только когда не на паузе и игра не закончена. game_tick разрешает шаг только после старта и пока игра не завершена. game_state возвращает строки и статус с PAUSED или Press a key to start.</p>
+<p>В C функция command (36–42) получает имя команды и координаты, находит глобальную Lua-функцию и кладёт аргументы на стек.</p><pre><code class="language-c">static void command(const char *name, int x, int y) {
+    lua_getglobal(L, &quot;game_command&quot;);
+    lua_pushstring(L, name);
+    lua_pushinteger(L, x);
+    lua_pushinteger(L, y);
+    check(lua_pcall(L, 3, 0, 0));
+}
+static void advance(void) {
+    lua_getglobal(L, &quot;game_tick&quot;);
+    check(lua_pcall(L, 0, 0, 0));
+}
+</code></pre>
+
+<p>lua_getglobal кладёт функцию на стек; lua_pushstring и lua_pushinteger — значения аргументов. lua_pcall(L,3,0,0) запускает её с 3 аргументами, 0 результатами и без отдельного обработчика ошибки. Конкретная функция Game:command принимает команду и, если использует мышь, координаты. Лишние аргументы Lua игнорирует. advance вызывает game_tick без аргументов. check проверяет LUA_OK, при ошибке печатает её текст.</p>
+<p>В draw() lua_pcall(L,0,2,0) получает два результата: -2 — строки, -1 — статус. lua_rawgeti читает строку по индексу Lua; lua_tostring переводит её в C-строку. lua_pop убирает прочитанное со стека. При запуске luaL_newstate создаёт интерпретатор, luaL_openlibs подключает стандартные библиотеки; lua_close освобождает его.</p>
+<h3>11.5. Как Lua встраивается в исполняемый файл? — tools/embed_lua.py</h3><pre><code class="language-py">&quot;&quot;&quot;Turn Lua scripts into C byte arrays so the game needs no external scripts.&quot;&quot;&quot;
+import pathlib
+import sys
+
+output, *scripts = sys.argv[1:]
+lines = [&quot;/* Generated automatically. Do not edit. */&quot;]
+for script in scripts:
+    path = pathlib.Path(script)
+    data = path.read_bytes()
+    lines.append(f&quot;static const unsigned char lua_{path.stem}[] = {{&quot;)
+    for i in range(0, len(data), 20):
+        lines.append(&quot;    &quot; + &quot;, &quot;.join(str(b) for b in data[i:i+20]) + &quot;,&quot;)
+    lines.append(&quot;    0\n};&quot;)
+pathlib.Path(output).write_text(&quot;\n&quot;.join(lines) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+</code></pre>
+
+<p>read_bytes читает скрипты; числа в массиве — значения байтов текста. В конец массива добавляется 0. Makefile запускает этот Python-скрипт до компиляции и создаёт build/lua_scripts.h с lua_game и lua_bridge. Сгенерированный файл не редактируют вручную.</p><pre><code class="language-c">static void load_game(void) {
+    check(luaL_loadbuffer(L, (const char *)lua_game, sizeof lua_game - 1, &quot;game&quot;));
+    check(lua_pcall(L, 0, 1, 0));
+    lua_getglobal(L, &quot;package&quot;);
+    lua_getfield(L, -1, &quot;loaded&quot;);
+    lua_pushvalue(L, -3);
+    lua_setfield(L, -2, &quot;game&quot;);
+    lua_pop(L, 3);
+    check(luaL_loadbuffer(L, (const char *)lua_bridge, sizeof lua_bridge - 1, &quot;bridge&quot;));
+    check(lua_pcall(L, 0, 0, 0));
+}
+</code></pre>
+
+<p>luaL_loadbuffer загружает Lua-текст из памяти, lua_pcall выполняет его. Возвращённую таблицу Game кладут в package.loaded.game, чтобы require("game") из bridge нашёл её в памяти и не обращался к диску. Никакие .lua, Python или внешняя программа lua при обычном запуске не нужны. Интерпретатор Lua компилируется из C, а Lua-скрипты исполняются этим встроенным интерпретатором.</p>
+<h3>11.6. Как устроен Makefile?</h3>
+<table><thead><tr><th>Строки</th><th>Назначение</th></tr></thead><tbody><tr><td>1–15</td><td>Компиляторы, SDL2 2.32.10, выбор локального SDK или скачанного.</td></tr><tr><td>16–27</td><td>Флаги компиляции, архив Lua, список C-файлов, SCRIPTS = game.lua и bridge.lua, заголовок.</td></tr><tr><td>29–43</td><td>Цели и генерация заголовка / распаковка Lua.</td></tr><tr><td>45–50</td><td>Linux: компиляция main.o, линковка Lua и SDL2.</td></tr><tr><td>52–60</td><td>Сборка интерпретатора и тесты.</td></tr><tr><td>62–81</td><td>Windows: получение SDK, GCC i686, копирование DLL.</td></tr><tr><td>83–87</td><td>Web: emcc, порт SDL2, SINGLE_FILE, оболочка HTML.</td></tr><tr><td>89–90</td><td>clean удаляет build целиком, включая готовые сборки.</td></tr></tbody></table>
+<p>?= задаёт значение по умолчанию, $(...) подставляет переменную; цель: зависимости означает, что при изменении зависимостей Make выполнит команды цели. $@ — имя цели, $&lt; — первая зависимость, $(@D) — каталог цели. -I указывает заголовки, -L путь к библиотекам, -lSDL2 связывает программу с SDL2, -lm подключает математическую библиотеку, -o задаёт выходной файл. -O2 оптимизация, -g отладочные данные.</p><div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make -n -B all
+make -n -B windows
+make -n -B web
+</code></pre></div>
+
+<p>-n только показывает команды без выполнения, -B считает цели устаревшими. Не запускай clean перед защитой без необходимости.</p>
+<h3>11.7. Таймер и кроссплатформенный цикл</h3><pre><code class="language-c">static void tick(void) {
+    events();
+    if(running) {
+        Uint32 now=SDL_GetTicks();
+        if(now-last_tick&gt;=150) { advance(); last_tick=now; }
+        draw();
+    }
+#ifdef __EMSCRIPTEN__
+    else { emscripten_cancel_main_loop(); cleanup(); }
+#endif
+}
+</code></pre>
+<pre><code class="language-c">int main(int argc,char **argv) {
+    SDL_SetMainReady();
+    if(SDL_Init(SDL_INIT_VIDEO)!=0) { fprintf(stderr,&quot;SDL: %s\n&quot;,SDL_GetError()); return 1; }
+    window=SDL_CreateWindow(TITLE,SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH,HEIGHT,SDL_WINDOW_RESIZABLE);
+    if(window) renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED);
+    if(window&amp;&amp;!renderer) renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_SOFTWARE);
+    if(!renderer) { fprintf(stderr,&quot;SDL: %s\n&quot;,SDL_GetError()); SDL_DestroyWindow(window); SDL_Quit(); return 1; }
+    SDL_RenderSetLogicalSize(renderer,WIDTH,HEIGHT);
+    L=luaL_newstate();
+    if(!L) { SDL_DestroyRenderer(renderer); SDL_DestroyWindow(window); SDL_Quit(); return 1; }
+    luaL_openlibs(L); load_game(); draw();
+    if(argc&gt;1&amp;&amp;SDL_strcmp(argv[1],&quot;--smoke&quot;)==0) { int result=smoke(); cleanup(); return result; }
+    last_tick=SDL_GetTicks();
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop(tick,0,1);
+#else
+    while(running) { tick(); SDL_Delay(16); } cleanup();
+#endif
+    return 0;
+}
+</code></pre>
+
+<p>В этой игре Game:tick() пустая — время не меняет игровое состояние. SDL_GetTicks возвращает время в миллисекундах. Если от последнего шага прошло не меньше 150 мс, advance вызывает Lua, после чего обновляется last_tick. draw происходит чаще, чем движение, поэтому ввод и графика остаются отзывчивыми. В нативном режиме цикл while(running) вызывает tick и SDL_Delay(16); это примерно до 60 кадров в секунду, а логический тик вызывается примерно 6–7 раз в секунду при нормальной работе. В Web Emscripten регистрирует tick через emscripten_set_main_loop, чтобы браузер не блокировался. #ifdef __EMSCRIPTEN__ выбирает нужную ветку при компиляции, правила Lua остаются одинаковыми.</p>
+<h3>11.8. Web-оболочка — src/web_shell.html</h3>
+<p>В HTML есть canvas для SDL-отрисовки, заголовок и подсказка. JavaScript задаёт Module.canvas, обновляет статус при смене document.title, фокусирует canvas при клике и предотвращает прокрутку стрелками/пробелом. Маркер {{{ SCRIPT }}} заменяется Emscripten при сборке встроенным JS и WebAssembly. Правила игры в HTML не дублируются.</p>
+<h2 id="section-13">12. Как изменить цвет, скорость или карту прямо на защите</h2>
+<p>Делай изменения на копии или по просьбе преподавателя. Сохрани Ctrl+S. Не редактируй EXE и HTML вручную.</p>
+<h3>Изменение параметров</h3>
+<p>Цвет земли в main.c:97. В game.lua:40 energy=48 можно увеличить до 60, но тесты начальной энергии 48/47 надо изменить; проще цвет. Карта строки 29–38; сохраняй размеры и все цели.</p>
+<h3>Пересборка</h3>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run
+</code></pre></div>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run-windows
+</code></pre></div>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">source &quot;$HOME/emsdk/emsdk_env.sh&quot;
+make web
+</code></pre></div>
+<p>Для Web обнови страницу Ctrl+F5. После изменений правил повтори make test и make smoke. Верни исходные значения и собери все нужные платформы.</p>
+
+<h2 id="section-14">13. GitHub (если требуется публичный репозиторий)</h2>
+<p>По README проекта для сдачи нужен отдельный публичный Git-репозиторий с историей. ZIP сам по себе не заменяет публичный репозиторий. Не используй чужой репозиторий и не выдавай один импорт готового проекта за историю всей разработки. Если ранее есть настоящие коммиты, сохраняй их.</p>
+<p>Создай аккаунт на <a href="https://github.com/">https://github.com/</a> . Затем открой <a href="https://github.com/new">https://github.com/new</a> , имя репозитория <code>GemTunnel</code>, видимость Public. Оставь README, .gitignore и лицензию при создании пустыми, так как проект уже есть локально. Нажми Create repository. Скопируй HTTPS-адрес нового репозитория с кнопки Code или из Quick setup.</p>
+<p><strong>Ubuntu/WSL, из папки проекта:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">git init
+git branch -M main
+read -r -p 'Введите имя автора коммитов: ' GIT_NAME
+read -r -p 'Введите email GitHub: ' GIT_EMAIL
+git config user.name &quot;$GIT_NAME&quot;
+git config user.email &quot;$GIT_EMAIL&quot;
+git status
+</code></pre></div>
+<p>Можно указать GitHub noreply-email из настроек аккаунта, чтобы не раскрывать личную почту. Проверь <code>.gitignore</code>: там уже указаны <code>build/</code> и <code>SDL2-*/</code>, поэтому бинарники и скачанные зависимости в коммит не попадут. Архив исходников Lua в <code>vendor</code> должен остаться.</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">git add Makefile README.md .gitignore .github src tools tests vendor
+git commit -m &quot;Import GemTunnel&quot;
+read -r -p 'Вставьте HTTPS-ссылку на ваш пустой репозиторий: ' REPO_URL
+git remote add origin &quot;$REPO_URL&quot;
+git push -u origin main
+</code></pre></div>
+<p>Если GitHub запросит логин, введи имя аккаунта. Для HTTPS-пароля GitHub использует токен (не обычный пароль). Можно настроить GitHub CLI через официальную инструкцию <a href="https://cli.github.com/">https://cli.github.com/</a> и <code>gh auth login</code> или создать fine-grained token только для своего репозитория с разрешением Contents: Read and write: <a href="https://github.com/settings/personal-access-tokens/new">https://github.com/settings/personal-access-tokens/new</a> . Не вставляй токен в саму команду, README или чат.</p>
+<p>Если <code>remote origin already exists</code>, выполни <code>git remote -v</code> и проверь существующий адрес; не перезаписывай его без необходимости. Если <code>push</code> отклонён из-за чужих коммитов, не используй <code>--force</code>.</p>
+<p>После реальных изменений можно сделать отдельные коммиты, например после изменения цвета:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">git add src/main.c
+git commit -m &quot;Update colors&quot;
+git push
+</code></pre></div>
+<p>Если изменения не сделаны, новый коммит не нужен. Проверка истории:</p>
+<div class="cmd"><div class="cmdbar"><span>Ubuntu / Bash</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">git log --oneline -10
+git remote -v
+git status
+</code></pre></div>
+<p>Открой репозиторий в браузере, покажи Makefile, папки и настоящие коммиты. Для проверки публичности можно открыть ссылку в режиме инкогнито. Файл <code>.github/workflows/build.yml</code> автоматически собирает Linux, Windows и Web при push и позволяет скачать архив в Actions → Artifacts. Для загрузки или изменения workflow токену могут требоваться права Workflows; это не нужно для обычного локального запуска. Готовые сборки можно отдельно приложить к GitHub Release или передать ZIP; <code>.gitignore</code> намеренно исключает их из исходников.</p>
+<h2 id="section-15">14. Альтернативный способ Windows-сборки через MSYS2</h2>
+<p>Если основной способ WSL работает, этот раздел выполнять не нужно. Он нужен тем, кто хочет собрать Windows-версию непосредственно в MSYS2, как в предыдущих практиках. Важно: архив требует x86, поэтому используется MINGW32, не UCRT64 и не MINGW64. Если MINGW32 недоступен в твоей установке, вернись к WSL и MinGW cross-compiler.</p>
+<p><strong>PowerShell:</strong></p>
+<div class="cmd"><div class="cmdbar"><span>PowerShell</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-powershell">winget install --id MSYS2.MSYS2 -e
+</code></pre></div>
+<p>Либо скачай установщик с <a href="https://www.msys2.org/">https://www.msys2.org/</a> . Открой из меню «Пуск» <strong>MSYS2 MINGW32</strong> (при стандартном пути можно запустить <code>C:\msys64\mingw32.exe</code>). В этом терминале:</p>
+<div class="cmd"><div class="cmdbar"><span>MSYS2 MINGW32</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">pacman -Syu
+</code></pre></div>
+<p>Если система попросит закрыть терминал, закрой и открой MINGW32 заново. Затем:</p>
+<div class="cmd"><div class="cmdbar"><span>MSYS2 MINGW32</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">pacman -Syu
+pacman -S --needed make mingw-w64-i686-gcc python curl tar coreutils
+cd &quot;$(cygpath -u &quot;$USERPROFILE&quot;)/GemTunnelGuide/Retro10/09_GemTunnel&quot;
+ls Makefile
+gcc -dumpmachine
+python3 --version
+</code></pre></div>
+<p>Если проверка GCC не показывает <code>i686-w64-mingw32</code>, это не тот терминал. Далее:</p>
+<div class="cmd"><div class="cmdbar"><span>MSYS2 MINGW32</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run-windows WIN_CC=gcc
+</code></pre></div>
+<p>Если Python3 не найден, но <code>python --version</code> работает:</p>
+<div class="cmd"><div class="cmdbar"><span>MSYS2 MINGW32</span><button type="button" onclick="copyCode(this)">Копировать</button></div><pre><code class="language-bash">make run-windows WIN_CC=gcc PYTHON=python
+</code></pre></div>
+<p>Linux и Web всё равно собирай через Ubuntu по разделам выше. Не смешивай компиляторы и не пытайся собрать Linux-версию командой <code>make run</code> в MINGW32.</p>
+<h2 id="section-16">15. Что говорить на защите (готовый текст)</h2>
+<p>«Мой проект — GemTunnel, самостоятельная игра по мотивам Digger (1983). Собрать шесть самоцветов и добраться до выхода, тратя не более имеющегося запаса 48 энергии. Стрелки/WASD — шаг и копание; R — рестарт; P — пауза ввода; Esc — выход.</p>
+<p>Проект реализован на C, Lua и SDL2. правила игры находятся в Lua, ввод и графика в C. SDL2 создаёт окно, принимает события и рисует примитивы; Lua отвечает за игровое состояние. Bridge передаёт команды и данные между языками.</p>
+<p>Один Makefile собирает исходники для Windows x86 через MinGW, Linux x86-64 через GCC, Web через Emscripten. Python встраивает Lua-скрипты в заголовок. Стена не тратит энергию, шаг по земле очищает клетку, сбор уменьшает left. BFS ищет путь к ближайшему G, потом к E; проверяется победа при бюджете энергии. Затем 10 000 проверок. Сейчас покажу игру, сборки и тестирование».</p>
+<p>Произноси только то, что действительно проверил на своём компьютере.</p>
+
+<h2 id="section-17">16. Порядок показа преподавателю (5–7 минут)</h2>
+<ol><li>Открой папку проекта в VS Code и покажи Makefile, src, tests, tools, vendor.</li><li>Проверь file и наличие трёх сборок по разделу 7.</li><li>Запусти Windows EXE; продемонстрируй управление и R.</li><li>Запусти Linux и Web, покажи одинаковую логику.</li><li>Выполни make test, make smoke (лучше заранее собрать).</li><li>Открой game.lua и покажи Карта и энергия, Правила шага, Отрисовка.</li><li>Покажи SDL2 в main.c, bridge.lua и три правила сборки Makefile.</li><li>При необходимости покажи публичный GitHub и настоящие коммиты.</li></ol><p>Сценарий игровой демонстрации приведён в разделе 9.</p>
+
+<h2 id="section-18">17. Вероятные вопросы преподавателя и ответы</h2>
+<p><strong>Когда энергия расходуется?</strong> Только при допустимом шаге.</p>
+<p><strong>Почему нельзя выйти раньше?</strong> t==&quot;E&quot; and self.left&gt;0 блокирует движение.</p>
+<p><strong>Как удаляется земля?</strong> После успешного шага board[y][x]=&quot;.&quot;.</p>
+<p><strong>Как доказана решаемость?</strong> Тестовый BFS последовательно ищет ближайший камень и выход.</p>
+<p><strong>Как работает game_state?</strong> Lua возвращает таблицу строк и статус; C по символам рисует кадр.</p>
+<p><strong>Что делает bridge.lua?</strong> Хранит игру, флаги started/paused, обрабатывает restart и pause, передаёт game_command, game_tick, game_state.</p>
+<p><strong>Как влияет таймер?</strong> В C каждые 150 мс вызывается Lua tick; в этой игре Lua tick пустая, состояние меняется только по командам.</p>
+<p><strong>Какие тесты есть? </strong> Стена не тратит энергию, шаг по земле очищает клетку, сбор уменьшает left. BFS ищет путь к ближайшему G, потом к E; проверяется победа при бюджете энергии. Затем 10 000 проверок.</p>
+<p><strong>Что такое кроссплатформенность?</strong> Одни исходники, разные компиляторы и форматы файлов.</p>
+<p><strong>Где SDL2?</strong> В main.c: SDL_Init, SDL_CreateWindow, SDL_PollEvent, SDL_RenderFillRect, SDL_RenderPresent.</p>
+<p><strong>Что делает Lua?</strong> Хранит состояние и реализует правила игры.</p>
+<p><strong>Что делает Makefile?</strong> Описывает зависимости и команды для трёх сборок и тестов.</p>
+<p><strong>Почему Windows x86?</strong> Выбран целевой MinGW i686 и совместимый SDL2 SDK; PE32 подтверждается file.</p>
+<p><strong>Чем отличаются PE, ELF, WebAssembly?</strong> Форматы для Windows, Linux и браузера соответственно.</p>
+<p><strong>Зачем Python?</strong> Во время сборки превращает тексты Lua в C-массивы байтов; при запуске не нужен.</p>
+<p><strong>Зачем SDL2.dll?</strong> Динамическая библиотека SDL2 для Windows, лежит рядом с EXE.</p>
+<p><strong>Что такое Lua C API?</strong> Функции C для загрузки Lua, передачи аргументов, вызовов и чтения результатов через стек.</p>
+<p><strong>Почему HTML один?</strong> Emscripten с SINGLE_FILE встраивает WASM и обвязку в HTML.</p>
+<p><strong>Как работает главный цикл?</strong> Получение событий, обновление состояния, отрисовка; в браузере callback вместо блокирующего while.</p>
+<p><strong>Зачем git?</strong> История реальных изменений и публикация исходников.</p>
+<p><strong>Что такое тест свойств?</strong> Многократная проверка инвариантов на сгенерированных данных.</p>
+<p><strong>Что проверяет smoke test?</strong> Быстрый тест вызовов SDL и Lua, без видимого окна.</p>
+
+<h2 id="section-19">18. Частые ошибки и что делать</h2>
+<table>
+<thead>
+<tr>
+  <th>Ошибка</th>
+  <th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>No targets specified and no makefile found</code></td>
+  <td>Проверь <code>pwd</code>, <code>ls Makefile</code>; открой папку 09_GemTunnel</td>
+</tr>
+<tr>
+  <td><code>make: command not found</code></td>
+  <td>В Ubuntu <code>sudo apt install -y build-essential</code></td>
+</tr>
+<tr>
+  <td><code>SDL.h: No such file or directory</code> (Linux)</td>
+  <td><code>sudo apt install -y libsdl2-dev pkg-config</code></td>
+</tr>
+<tr>
+  <td><code>i686-w64-mingw32-gcc: not found</code></td>
+  <td>В Ubuntu <code>sudo apt install -y gcc-mingw-w64-i686</code></td>
+</tr>
+<tr>
+  <td><code>emcc: not found</code></td>
+  <td><code>source &quot;$HOME/emsdk/emsdk_env.sh&quot;</code> в текущем Ubuntu</td>
+</tr>
+<tr>
+  <td><code>SDL2.dll was not found</code></td>
+  <td>DLL должна лежать рядом с game.exe; повтори <code>make windows</code></td>
+</tr>
+<tr>
+  <td>Не удаётся заменить game.exe</td>
+  <td>Закрой работающую игру, потом пересобери</td>
+</tr>
+<tr>
+  <td><code>Permission denied</code> у Linux-бинарника</td>
+  <td><code>chmod +x build/linux/game</code> или пересобери Linux</td>
+</tr>
+<tr>
+  <td><code>GLIBC_... not found</code></td>
+  <td>Пересобери исходники на своей версии Linux: <code>make -B</code></td>
+</tr>
+<tr>
+  <td><code>Exec format error</code></td>
+  <td>Проверь формат через <code>file</code>; EXE не запускается в обычном Linux без Windows/эмулятора</td>
+</tr>
+<tr><td>Игра не реагирует</td><td>Проверь PAUSED (P) или завершение игры (R); для игр с таймером нажми Enter.</td></tr>
+<tr>
+  <td>В браузере не работают стрелки</td>
+  <td>Кликни по canvas, обнови Ctrl+F5, попробуй локальный сервер</td>
+</tr>
+<tr>
+  <td>Ничего не изменилось после правки</td>
+  <td>Ctrl+S в VS Code, закрой старую игру, пересобери нужную платформу</td>
+</tr>
+<tr>
+  <td>WSL-окно Linux не открывается</td>
+  <td>Обнови WSL, проверь WSLg или используй обычный Linux с графической оболочкой</td>
+</tr>
+<tr>
+  <td><code>sha256sum ... FAILED</code></td>
+  <td>Проверь официальный архив SDL2, не пропускай контрольную сумму</td>
+</tr>
+<tr>
+  <td>Случайно выполнен <code>make clean</code></td>
+  <td>Заново <code>source &quot;$HOME/emsdk/emsdk_env.sh&quot;</code> и <code>make all windows web test smoke</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-20">19. Чек-лист перед сдачей</h2>
+<ul><li class="task-list-item"><input type="checkbox"> Windows EXE запускается, SDL2.dll рядом.</li><li class="task-list-item"><input type="checkbox"> Linux ELF x86-64 запускается с графикой.</li><li class="task-list-item"><input type="checkbox"> Web HTML запускается в браузере.</li><li class="task-list-item"><input type="checkbox"> file показывает PE32 и ELF 64-bit.</li><li class="task-list-item"><input type="checkbox"> make test: 10 000 generated command/tick checks</li><li class="task-list-item"><input type="checkbox"> make smoke проходит.</li><li class="task-list-item"><input type="checkbox"> Знаю назначение src, tests, tools, vendor, build и Makefile.</li><li class="task-list-item"><input type="checkbox"> Могу объяснить главную функцию Lua, связь C с Lua и SDL2.</li><li class="task-list-item"><input type="checkbox"> Умею продемонстрировать: R. Вверх — стена, энергия 48. Вправо: земля исчезнет, энергия 47. Ещё три раза вправо — первый самоцвет, Gems left 5. Продолжай к другим камням и только затем на E; выход до сбора всех блокирован.</li><li class="task-list-item"><input type="checkbox"> При необходимости опубликовал исходники и реальные коммиты в собственном GitHub.</li><li class="task-list-item"><input type="checkbox"> Сохранил исходники и готовые файлы.</li></ul>
+<h2 id="section-21">20. Статус проверки и официальные источники</h2>
+<p>В Projects_ready.zip уже имеются все три готовые сборки GemTunnel. При подготовке архива Lua-тесты успешно прошли (10 000 проверок команд и шагов), Linux SDL smoke test прошёл, Windows EXE собран MinGW x86 и проверен на формат PE32 и импорт SDL2.dll. Запуск на настоящей Windows не проводился. Web HTML открыт локально в Chromium: непустое игровое поле, проверка ввода и отсутствие ошибок JavaScript. Это результаты предыдущей сборки, не новые запуски при подготовке гайда. Репозиторий не опубликован. Перед защитой повтори запуск и тесты на своём компьютере.</p>
+<p>Документация для установки инструментов:</p>
+<ul>
+<li>WSL: <a href="https://learn.microsoft.com/ru-ru/windows/wsl/install">https://learn.microsoft.com/ru-ru/windows/wsl/install</a></li>
+<li>Графические Linux-приложения: <a href="https://learn.microsoft.com/windows/wsl/tutorials/gui-apps">https://learn.microsoft.com/windows/wsl/tutorials/gui-apps</a></li>
+<li>Emscripten: <a href="https://emscripten.org/docs/getting_started/downloads.html">https://emscripten.org/docs/getting_started/downloads.html</a></li>
+<li>MSYS2: <a href="https://www.msys2.org/docs/environments/">https://www.msys2.org/docs/environments/</a></li>
+<li>SDL2: <a href="https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10">https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10</a></li>
+<li>Lua: <a href="https://www.lua.org/manual/5.4/">https://www.lua.org/manual/5.4/</a></li>
+</ul>
+<footer>Инструкция по приложенному архиву Projects_ready.zip, Retro10/09_GemTunnel. Команды для терминалов снабжены кнопками копирования.</footer></main><script>async function copyCode(button){const t=button.closest('.cmd').querySelector('code').textContent.trimEnd();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok){button.textContent='Выделите код вручную';return}}button.textContent='Скопировано';setTimeout(()=>button.textContent='Копировать',1600)}document.querySelectorAll('input[type=checkbox]').forEach(x=>x.disabled=false);</script></html>

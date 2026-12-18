@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gem Tunnel</title>
+<style>
+body { background:#101622; color:#e9eff7; font:16px system-ui,sans-serif; text-align:center; margin:20px 8px; }
+canvas { display:block; margin:auto; width:min(640px, 95vw); height:auto; outline:none; }
+p { color:#aebdcd; }
+</style>
+</head>
+<body>
+<h1>Gem Tunnel</h1>
+<p>Arrows / WASD · Enter / Space · R restart · P pause</p>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<p id="status">Press a key to start.</p>
+<script>
+var Module = {
+  canvas: document.getElementById('canvas'),
+  setWindowTitle: function(title) { document.title = title; }
+};
+new MutationObserver(() => { document.getElementById('status').textContent = document.title; })
+  .observe(document.querySelector('title'), {childList:true, subtree:true, characterData:true});
+Module.canvas.addEventListener('click', () => Module.canvas.focus());
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+});
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

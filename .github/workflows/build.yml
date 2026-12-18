@@ -1,0 +1,50 @@
+name: Build 09_GemTunnel for all platforms
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compilers and SDL2 headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libsdl2-dev gcc-mingw-w64-i686 python3 zip curl
+      - name: Linux x86-64 and tests
+        run: |
+          make test smoke
+          file build/linux/game
+      - name: Windows x86
+        run: |
+          make windows
+          file build/windows/game.exe
+          file build/windows/game.exe | grep 'PE32 executable'
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch 4.0.10 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.10
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.10
+      - name: Browser
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          make web
+          test -s build/web/index.html
+      - name: Pack all games in a single archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/09_GemTunnel"
+          cp -r Makefile README.md src tools tests vendor .gitignore .github "$RUNNER_TEMP/09_GemTunnel/"
+          mkdir -p "$RUNNER_TEMP/09_GemTunnel/build/"{linux,windows,web}
+          cp build/linux/game "$RUNNER_TEMP/09_GemTunnel/build/linux/"
+          cp build/windows/{game.exe,SDL2.dll} "$RUNNER_TEMP/09_GemTunnel/build/windows/"
+          cp build/web/index.html "$RUNNER_TEMP/09_GemTunnel/build/web/"
+          cd "$RUNNER_TEMP"
+          zip -qr 09_GemTunnel_Builds.zip 09_GemTunnel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 09_GemTunnel-Builds
+          path: ${{ runner.temp }}/09_GemTunnel_Builds.zip
+          if-no-files-found: error
